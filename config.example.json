@@ -1,0 +1,104 @@
+{
+  "local_house": "A",
+  "max_gap_seconds": 120,
+  "voltage": 120,
+  "power_factor": 1,
+  "flow_on_lpm": 0.5,
+  "databases": {
+    "A": {
+      "dsn_env": "HOUSE_A_DATABASE_URL",
+      "table": "sensor_data_virtual"
+    },
+    "B": {
+      "dsn_env": "HOUSE_B_DATABASE_URL",
+      "table": "sensor_data_virtual"
+    }
+  },
+  "devices": [
+    {
+      "uid": "t1z-702-u23-g0d",
+      "name": "Refrigerator 1",
+      "house": "A",
+      "kind": "fridge",
+      "shared_since": null,
+      "sensors": {
+        "moisture": {
+          "key": "Moisture Meter - Fridge 1 Moisture",
+          "unit": "percent"
+        },
+        "current": {
+          "key": "ACS712 - Fridge 1 Ammeter Current",
+          "unit": "A"
+        }
+      }
+    },
+    {
+      "uid": "72r-655-54y-y2p",
+      "name": "Dishwasher",
+      "house": "A",
+      "kind": "dishwasher",
+      "shared_since": null,
+      "sensors": {
+        "flow": {
+          "key": "YF-S201 - Dishwasher Water Consumption Flow",
+          "unit": "L/min"
+        },
+        "current": {
+          "key": "ACS712 - Dishwasher Ammeter Current",
+          "unit": "A"
+        }
+      }
+    },
+    {
+      "uid": "85f9f9cb-6ded-429f-938b-7a43ab7831f9",
+      "name": "Refrigerator 2",
+      "house": "A",
+      "kind": "fridge",
+      "shared_since": null,
+      "sensors": {
+        "moisture": {
+          "key": "Moisture Meter - Fridge 1 Moisture 3 85f9f9cb-6ded-429f-938b-7a43ab7831f9",
+          "unit": "percent"
+        },
+        "current": {
+          "key": "ACS712 - Fridge 1 Ammeter Current 2 85f9f9cb-6ded-429f-938b-7a43ab7831f9",
+          "unit": "A"
+        }
+      }
+    },
+    {
+      "uid": "REPLACE_PEER_FRIDGE_UID",
+      "name": "Peer refrigerator",
+      "house": "B",
+      "kind": "fridge",
+      "shared_since": null,
+      "sensors": {
+        "moisture": {
+          "key": "REPLACE_PEER_MOISTURE_KEY",
+          "unit": "percent"
+        },
+        "current": {
+          "key": "REPLACE_PEER_CURRENT_KEY",
+          "unit": "A"
+        }
+      }
+    },
+    {
+      "uid": "REPLACE_PEER_DISHWASHER_UID",
+      "name": "Peer dishwasher",
+      "house": "B",
+      "kind": "dishwasher",
+      "shared_since": null,
+      "sensors": {
+        "flow": {
+          "key": "REPLACE_PEER_FLOW_KEY",
+          "unit": "L/min"
+        },
+        "current": {
+          "key": "REPLACE_PEER_CURRENT_KEY",
+          "unit": "A"
+        }
+      }
+    }
+  ]
+}
