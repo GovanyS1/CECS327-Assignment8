@@ -116,10 +116,14 @@ def combine(*groups):
     )]
 
 
-def covered(readings, start, end, gap):
-    if not readings:
+def covered(times, start, end, gap):
+    """True when received timestamps span the window with no gap above `gap`.
+
+    Coverage asks whether the data was delivered, so it uses every received
+    timestamp, including readings later rejected as invalid values.
+    """
+    if not times:
         return False
-    times = [r.time for r in readings]
     return (
         times[0] - start <= gap
         and end - times[-1] <= gap
@@ -167,40 +171,45 @@ class QueryEngine:
         self.gap = config["max_gap_seconds"]
 
     def read(self, d, metric, start, end):
-        groups, trace = [], []
+        groups, received, trace = [], set(), []
         unit = d.sensors[metric]["unit"]
 
         def fetch(house, lo, hi, reason):
             entry = {"database": house, "reason": reason, "from_pst": pst(lo),
                      "to_pst": pst(hi)}
             try:
-                data = self.stores[house].fetch(d, metric, lo, hi)
-                rows = canonical((r for r in data if lo <= r.time < hi), metric, unit)
+                data = [r for r in self.stores[house].fetch(d, metric, lo, hi)
+                        if lo <= r.time < hi]
+                rows = canonical(data, metric, unit)
+                times = sorted({r.time for r in data if math.isfinite(r.time)})
                 entry["samples"] = len(rows)
-                entry["covered"] = covered(rows, lo, hi, self.gap)
+                entry["invalid_samples"] = max(len(times) - len(rows), 0)
+                entry["covered"] = covered(times, lo, hi, self.gap)
             except Exception as exc:
                 # Avoid exposing connection strings or credentials to the client.
-                rows = []
-                entry.update(samples=0, covered=False, error=type(exc).__name__)
+                rows, times = [], []
+                entry.update(samples=0, invalid_samples=0, covered=False,
+                             error=type(exc).__name__)
             trace.append(entry)
-            return rows
+            groups.append(rows)
+            received.update(times)
+            return times
 
         if d.house == self.local:
-            groups.append(fetch(self.local, start, end, "local_owner"))
+            fetch(self.local, start, end, "local_owner")
         elif d.shared_since is None or end <= d.shared_since:
-            groups.append(fetch(d.house, start, end, "peer_history_or_unshared"))
+            fetch(d.house, start, end, "peer_history_or_unshared")
         else:
             if start < d.shared_since:
-                groups.append(fetch(d.house, start, d.shared_since, "peer_history"))
+                fetch(d.house, start, d.shared_since, "peer_history")
             lo = max(start, d.shared_since)
-            local_rows = fetch(self.local, lo, end, "local_replica")
-            groups.append(local_rows)
-            if not covered(local_rows, lo, end, self.gap):
-                groups.append(fetch(d.house, lo, end, "peer_fallback"))
+            if not covered(fetch(self.local, lo, end, "local_replica"), lo, end, self.gap):
+                fetch(d.house, lo, end, "peer_fallback")
         rows = combine(*groups)
         return rows, {
             "house": d.house, "device": d.name, "uid": d.uid,
-            "samples": len(rows), "covered": covered(rows, start, end, self.gap),
+            "samples": len(rows), "invalid_samples": max(len(received) - len(rows), 0),
+            "covered": covered(sorted(received), start, end, self.gap),
             "sources": trace,
         }
 

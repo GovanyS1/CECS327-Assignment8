@@ -44,6 +44,22 @@ class SystemTests(unittest.TestCase):
         self.assertFalse(w["complete"])
         self.assertIsNone(w["result"]["higher_house"])
 
+    def test_invalid_values_do_not_break_coverage(self):
+        # A delivered reading with an invalid value (negative current) is excluded
+        # from the math and counted, but it still proves the window was delivered.
+        data = dict(self.stores["A"].data)
+        key = next(k for k in data if k[1] == "current" and k[0].startswith("demo-A"))
+        rows = list(data[key])
+        bad = range(len(rows) - 6, len(rows), 3)
+        for i in bad:
+            rows[i] = Reading(rows[i].time, -5.0)
+        data[key] = rows
+        e = QueryEngine(self.config, {"A": MemoryStore(data), "B": self.stores["B"]})
+        w = e.answer(QUERIES[2], self.now)["windows"][0]
+        self.assertTrue(w["complete"])
+        dev = next(d for d in w["devices"] if d["uid"] == key[0])
+        self.assertEqual(dev["invalid_samples"], len(bad))
+
     def test_electricity(self):
         w = self.engine().answer(QUERIES[2], self.now)["windows"][0]
         self.assertTrue(w["complete"])

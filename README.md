@@ -14,7 +14,7 @@ Copy-Item config.example.json config.local.json
 
 Set HOUSE_A_DATABASE_URL and HOUSE_B_DATABASE_URL privately in the server shell. Use read-only PostgreSQL credentials where possible. Never commit connection strings.
 
-Run inspect_db.py for each database to confirm device IDs and sensor keys. Update config.local.json with all devices, the actual per-device share times and verified units. All six device UIDs and sensor keys in the example were verified against the live DataNiz data on Dec 1, 2026 (House A: Refrigerator 1, Refrigerator 2, Dishwasher; House B: SmartFridge1, SmartFridge2, SmartDishwasher). Share times: House A to House B 2026-11-30T23:38:31Z; House B to House A 2026-12-02T00:18:02Z. Set local_house to A or B in config.local.json depending on whose server is running. The default table is sensor_data_virtual. Change it only after checking the actual schema.
+Run inspect_db.py for each database to confirm device IDs and sensor keys. Update config.local.json with all devices, the actual per-device share times and verified units. All six device UIDs and sensor keys in the example were verified against the live DataNiz data on Dec 1, 2026 (House A: Refrigerator 1, Refrigerator 2, Dishwasher; House B: SmartFridge1, SmartFridge2, SmartDishwasher). Share times: House A to House B 2026-11-30T23:38:31Z. House B shared its topic on 2026-12-02, but House A connected it on Dec 5, so House B's share times are the first readings that reached House A's database (2026-12-05T21:25:05Z to 21:25:14Z, per device). Forward-only replication starts when the receiver connects, not when the invite is sent. Set local_house to A or B in config.local.json depending on whose server is running. The default table is sensor_data_virtual. Change it only after checking the actual schema.
 
 ```powershell
 .\.venv\Scripts\python inspect_db.py --house A
@@ -44,7 +44,7 @@ The configuration maps each DataNiz device UID to its owner, sensor keys, units 
 
 The server combines readings in memory by device and event timestamp, with the original database preferred if a replica overlaps a fallback. It does not copy records into either database. Sorted timestamps make the coverage and calculation passes linear after retrieval and sorting. Each response lists the database used for each interval, the device owner and sample count.
 
-Coverage is estimated from the configured maximum sampling gap, including the edges of the requested window. It cannot prove that every reading was delivered. Missing history is marked incomplete, and an electricity winner is suppressed if either house has incomplete coverage.
+Coverage is estimated from the configured maximum sampling gap (180 s: DataNiz sends one reading per minute, so one missed reading plus clock jitter is tolerated), including the edges of the requested window. Coverage measures delivery, so it uses every received timestamp, including readings later rejected as invalid values; each source in the response reports samples (valid) and invalid_samples. It cannot prove that every reading was delivered. Missing history is marked incomplete, and an electricity winner is suppressed if either house has incomplete coverage.
 
 ## Calculations
 
@@ -56,7 +56,7 @@ Water: convert flow to liters per minute and integrate consecutive readings usin
 
 Electricity: estimate energy in kWh from current in amperes, assumed 120 V, assumed power factor 1 and the observed time intervals. The formula is sum(V * PF * I * seconds) / 3,600,000. The comparison covers the monitored appliances only. Current by itself cannot establish total household electricity or prove abnormal usage. Long gaps are excluded, and edge intervals without observations are not extrapolated.
 
-Units are percent, A and L/min for both houses. The flow threshold is 1.0 L/min because House A's dishwasher flow never drops below 1.0, so a lower threshold would never see a cycle end. House A's ACS712 current sensors report short runs of negative values (down to about -40 A); these are discarded as invalid, which leaves gaps of up to five minutes, so House A's electricity window is marked incomplete until the sensor range starts at 0 A. Sensor precision and real sampling cadence still need to be recorded from both accounts.
+Units are percent, A and L/min for both houses. The flow threshold is 1.0 L/min because House A's dishwasher flow never drops below 1.0, so a lower threshold would never see a cycle end. House A's ACS712 current sensors reported short runs of negative values (down to about -40 A) until the range was fixed on Dec 5 around 1:47 PM PST. Negative values are excluded from the energy sum and counted as invalid_samples; runs longer than the gap tolerance are not bridged, so House A's energy in windows that include those runs is slightly underestimated. Sensor precision and real sampling cadence still need to be recorded from both accounts.
 
 ## Local tests
 

@@ -1,6 +1,6 @@
 {
   "local_house": "A",
-  "max_gap_seconds": 120,
+  "max_gap_seconds": 180,
   "voltage": 120,
   "power_factor": 1,
   "flow_on_lpm": 1.0,
@@ -71,7 +71,7 @@
       "name": "SmartFridge1",
       "house": "B",
       "kind": "fridge",
-      "shared_since": "2026-12-02T00:18:02Z",
+      "shared_since": "2026-12-05T21:25:07Z",
       "sensors": {
         "moisture": {
           "key": "fridge1_humidity",
@@ -88,7 +88,7 @@
       "name": "SmartFridge2",
       "house": "B",
       "kind": "fridge",
-      "shared_since": "2026-12-02T00:18:02Z",
+      "shared_since": "2026-12-05T21:25:05Z",
       "sensors": {
         "moisture": {
           "key": "fridge2_humidity",
@@ -105,7 +105,7 @@
       "name": "SmartDishwasher",
       "house": "B",
       "kind": "dishwasher",
-      "shared_since": "2026-12-02T00:18:02Z",
+      "shared_since": "2026-12-05T21:25:14Z",
       "sensors": {
         "flow": {
           "key": "dishwasher_water",
