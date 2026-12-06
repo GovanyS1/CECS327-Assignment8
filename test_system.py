@@ -78,6 +78,23 @@ class SystemTests(unittest.TestCase):
                 s.shutdown()
                 t.join()
 
+    def test_postgres_query_composes(self):
+        # Regression: regex braces in the SQL must not be read as format placeholders.
+        from database import PostgresStore
+        from engine import devices_from
+
+        class Reached(Exception):
+            pass
+
+        def stop():
+            raise Reached
+
+        store = PostgresStore({"dsn_env": "UNUSED"})
+        store.connect = stop
+        device = devices_from(build_demo()[0])[0]
+        metric = next(iter(device.sensors))
+        with self.assertRaises(Reached):
+            store.fetch(device, metric, 0, 1)
 
 if __name__ == "__main__":
     unittest.main()

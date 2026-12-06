@@ -22,10 +22,11 @@ class PostgresStore:
         from psycopg import sql
         # DataNiz payload.timestamp is Unix time; normalize milliseconds if present.
         # The guarded cast ignores malformed or missing timestamps.
+        # Regex braces are doubled because sql.SQL.format treats {} as placeholders.
         statement = sql.SQL("""
             WITH records AS (
                 SELECT CASE
-                    WHEN payload->>'timestamp' ~ '^[0-9]{1,16}([.][0-9]+)?$'
+                    WHEN payload->>'timestamp' ~ '^[0-9]{{1,16}}([.][0-9]+)?$'
                     THEN CASE
                         WHEN (payload->>'timestamp')::double precision >= 100000000000
                         THEN (payload->>'timestamp')::double precision / 1000

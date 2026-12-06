@@ -3,7 +3,7 @@
   "max_gap_seconds": 120,
   "voltage": 120,
   "power_factor": 1,
-  "flow_on_lpm": 0.5,
+  "flow_on_lpm": 1.0,
   "databases": {
     "A": {
       "dsn_env": "HOUSE_A_DATABASE_URL",
@@ -20,7 +20,7 @@
       "name": "Refrigerator 1",
       "house": "A",
       "kind": "fridge",
-      "shared_since": null,
+      "shared_since": "2026-11-30T23:38:31Z",
       "sensors": {
         "moisture": {
           "key": "Moisture Meter - Fridge 1 Moisture",
@@ -37,7 +37,7 @@
       "name": "Dishwasher",
       "house": "A",
       "kind": "dishwasher",
-      "shared_since": null,
+      "shared_since": "2026-11-30T23:38:31Z",
       "sensors": {
         "flow": {
           "key": "YF-S201 - Dishwasher Water Consumption Flow",
@@ -54,7 +54,7 @@
       "name": "Refrigerator 2",
       "house": "A",
       "kind": "fridge",
-      "shared_since": null,
+      "shared_since": "2026-11-30T23:38:31Z",
       "sensors": {
         "moisture": {
           "key": "Moisture Meter - Fridge 1 Moisture 3 85f9f9cb-6ded-429f-938b-7a43ab7831f9",
@@ -67,35 +67,52 @@
       }
     },
     {
-      "uid": "REPLACE_PEER_FRIDGE_UID",
-      "name": "Peer refrigerator",
+      "uid": "cl5-ezv-fmu-414",
+      "name": "SmartFridge1",
       "house": "B",
       "kind": "fridge",
-      "shared_since": null,
+      "shared_since": "2026-12-02T00:18:02Z",
       "sensors": {
         "moisture": {
-          "key": "REPLACE_PEER_MOISTURE_KEY",
+          "key": "fridge1_humidity",
           "unit": "percent"
         },
         "current": {
-          "key": "REPLACE_PEER_CURRENT_KEY",
+          "key": "fridge1_current",
           "unit": "A"
         }
       }
     },
     {
-      "uid": "REPLACE_PEER_DISHWASHER_UID",
-      "name": "Peer dishwasher",
+      "uid": "ccb5b919-708e-4a38-b176-547eaf8686d2",
+      "name": "SmartFridge2",
+      "house": "B",
+      "kind": "fridge",
+      "shared_since": "2026-12-02T00:18:02Z",
+      "sensors": {
+        "moisture": {
+          "key": "fridge2_humidity",
+          "unit": "percent"
+        },
+        "current": {
+          "key": "fridge2_current",
+          "unit": "A"
+        }
+      }
+    },
+    {
+      "uid": "jdv-ie7-wod-eiu",
+      "name": "SmartDishwasher",
       "house": "B",
       "kind": "dishwasher",
-      "shared_since": null,
+      "shared_since": "2026-12-02T00:18:02Z",
       "sensors": {
         "flow": {
-          "key": "REPLACE_PEER_FLOW_KEY",
+          "key": "dishwasher_water",
           "unit": "L/min"
         },
         "current": {
-          "key": "REPLACE_PEER_CURRENT_KEY",
+          "key": "dishwasher_current",
           "unit": "A"
         }
       }

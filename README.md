@@ -14,13 +14,25 @@ Copy-Item config.example.json config.local.json
 
 Set HOUSE_A_DATABASE_URL and HOUSE_B_DATABASE_URL privately in the server shell. Use read-only PostgreSQL credentials where possible. Never commit connection strings.
 
-Run inspect_db.py for each database to confirm device IDs and sensor keys. Update config.local.json with all devices, the actual per-device share times and verified units. House A identifiers in the example came from Assignment 7's publisher; verify them against the native DataNiz data before running live. House B identifiers are placeholders. The default table is sensor_data_virtual. Change it only after checking the actual schema.
+Run inspect_db.py for each database to confirm device IDs and sensor keys. Update config.local.json with all devices, the actual per-device share times and verified units. All six device UIDs and sensor keys in the example were verified against the live DataNiz data on Dec 1, 2026 (House A: Refrigerator 1, Refrigerator 2, Dishwasher; House B: SmartFridge1, SmartFridge2, SmartDishwasher). Share times: House A to House B 2026-11-30T23:38:31Z; House B to House A 2026-12-02T00:18:02Z. Set local_house to A or B in config.local.json depending on whose server is running. The default table is sensor_data_virtual. Change it only after checking the actual schema.
 
 ```powershell
 .\.venv\Scripts\python inspect_db.py --house A
 .\.venv\Scripts\python inspect_db.py --house B
 .\.venv\Scripts\python server.py --host 0.0.0.0 --port 4916
 ```
+
+On macOS or Linux, keep the connection strings in a .env file (gitignored), with each value in single quotes because Neon URLs contain &:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp config.example.json config.local.json   # then set "local_house"
+set -a; . ./.env; set +a
+.venv/bin/python inspect_db.py --house B
+.venv/bin/python server.py --host 0.0.0.0 --port 4916
+```
+
+The local house's database is required at startup. If the peer database variable is missing or unreachable, the server starts with a warning, and peer history from before sharing is reported as incomplete instead of being guessed.
 
 On the client machine, run python client.py --host SERVER_PRIVATE_IP --port 4916. Restrict TCP port 4916 to the client VM's address. The protocol is plain TCP, so use a private network rather than exposing it publicly. Copy one of the three displayed queries exactly.
 
@@ -44,7 +56,7 @@ Water: convert flow to liters per minute and integrate consecutive readings usin
 
 Electricity: estimate energy in kWh from current in amperes, assumed 120 V, assumed power factor 1 and the observed time intervals. The formula is sum(V * PF * I * seconds) / 3,600,000. The comparison covers the monitored appliances only. Current by itself cannot establish total household electricity or prove abnormal usage. Long gaps are excluded, and edge intervals without observations are not extrapolated.
 
-The example assumes percent, A and L/min. Confirm these and the flow threshold in DataNiz. Sensor precision and real sampling cadence still need to be recorded from both accounts.
+Units are percent, A and L/min for both houses. The flow threshold is 1.0 L/min because House A's dishwasher flow never drops below 1.0, so a lower threshold would never see a cycle end. House A's ACS712 current sensors report short runs of negative values (down to about -40 A); these are discarded as invalid, which leaves gaps of up to five minutes, so House A's electricity window is marked incomplete until the sensor range starts at 0 A. Sensor precision and real sampling cadence still need to be recorded from both accounts.
 
 ## Local tests
 

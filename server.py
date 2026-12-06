@@ -81,17 +81,25 @@ def main():
         config = load_config(args.config)
         stores = {h: PostgresStore(s) for h, s in config["databases"].items()}
         now = None
-        # Fail early when a credential is missing or a connection cannot open.
+        # The local database is required. The peer database is optional at startup:
+        # without it, peer history is reported as incomplete instead of guessed.
         import os
+        local = config["local_house"]
         for house, store in stores.items():
+            problem = None
             if not os.environ.get(store.env):
-                p.error(f"Set {store.env} for House {house}")
-        for house, store in stores.items():
-            try:
-                with store.connect() as conn, conn.cursor() as cur:
-                    cur.execute("SELECT 1")
-            except Exception as exc:
-                p.error(f"House {house} database connection failed: {type(exc).__name__}")
+                problem = f"{store.env} is not set"
+            else:
+                try:
+                    with store.connect() as conn, conn.cursor() as cur:
+                        cur.execute("SELECT 1")
+                except Exception as exc:
+                    problem = f"connection failed: {type(exc).__name__}"
+            if problem and house == local:
+                p.error(f"House {house} (local) database {problem}")
+            if problem:
+                print(f"Warning: House {house} (peer) database {problem}. "
+                      "Peer readings before sharing will be marked incomplete.", flush=True)
     host = args.host or ("127.0.0.1" if args.demo else get_ip())
     port = args.port or (4916 if args.demo else get_port())
     with TCPServer((host, port), QueryEngine(config, stores), now) as server:
